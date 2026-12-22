@@ -126,16 +126,16 @@ window.REGION_TOTALS = {
 // 대학별 상징색 · 교표 (logo 가 없으면 상징색 원 안에 short 약칭을 표시)
 // 교표를 바꾸거나 추가하려면 site/logos/ 에 파일을 넣고 logo 경로를 적으세요.
 window.UNI_STYLE = {
-  고려대:     { color: "#8B0029", short: "고려" },
+  고려대:     { color: "#8B0029", short: "고려", logo: "logos/korea.svg" },
   중앙대:     { color: "#1A5EB8", short: "중앙", logo: "logos/cau.png" },
   부산대:     { color: "#005BAC", short: "부산", logo: "logos/pnu.png" },
   연세대:     { color: "#003876", short: "연세", logo: "logos/yonsei.ico" },
   단국대:     { color: "#00529B", short: "단국" },
-  서강대:     { color: "#8B0E1F", short: "서강" },
+  서강대:     { color: "#B60005", short: "서강", logo: "logos/sogang.svg" },
   서울대:     { color: "#0F2C6B", short: "서울", logo: "logos/snu.png" },
-  경희대:     { color: "#8B1A2B", short: "경희" },
+  경희대:     { color: "#A40F16", short: "경희", logo: "logos/khu.svg" },
   이화여대:   { color: "#00462A", short: "이화", logo: "logos/ewha.png" },
-  서울시립대: { color: "#0066B3", short: "시립" },
+  서울시립대: { color: "#004094", short: "시립", logo: "logos/uos.svg" },
   서울과기대: { color: "#B5122E", short: "과기" },
   한양대:     { color: "#0E4A84", short: "한양" },
   성균관대:   { color: "#00653E", short: "성균" },
