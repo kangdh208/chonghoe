@@ -84,6 +84,8 @@
   .dhead{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:10px 0 -2px;font-weight:800;font-size:16px;color:#b5122e}
   .dhead:first-child{margin-top:0}
   .dhead span{font-size:12px;font-weight:600;color:#8a8f98}
+  .slogan{font-size:12.5px;line-height:1.45;color:#5b6270;margin:-2px 0 8px;padding-left:9px;border-left:2px solid var(--u);font-style:italic;word-break:keep-all}
+  .row .nm .sl{display:block;font-weight:500;font-size:11.5px;color:#8a8f98;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .unis.list{display:flex;flex-direction:column;gap:6px}
   .unis.list .dhead{margin:12px 0 2px}
   .unis.list .dhead:first-child{margin-top:0}
@@ -191,6 +193,7 @@
   const DATA = window.ASSEMBLIES || [];
   const UND = window.UNDECIDED || [];
   const TOT = window.REGION_TOTALS || {};
+  const SL = window.SLOGANS || {};
   const KINDS = ["가결","부결","무산","예정"];
   const COLORS = { 가결:"#1f8a4c", 부결:"#e0b100", 무산:"#9aa0a8", 예정:"#c9ccd2", 미정:"#e4e2dc" };
   const UND_BG = "repeating-linear-gradient(135deg,#dcdad3 0 3px,#efede7 3px 6px)";
@@ -363,7 +366,7 @@
         return head + `<div class="row" style="--c:${COLORS[d.result]||COLORS.예정};--u:${uni.color || "#5b6270"}">
           ${uni.logo ? `<span class="emb"><img src="${uni.logo}" alt="${d.name} 교표" loading="lazy" data-s="${uni.short || d.name.slice(0,2)}" onerror="const p=this.parentNode;p.classList.add('mono');p.textContent=this.dataset.s"></span>`
                      : `<span class="emb mono">${uni.short || d.name.slice(0,2)}</span>`}
-          <div class="nm">${d.name}${d.campus ? `<small>${d.campus}</small>` : ""}</div>
+          <div class="nm">${d.name}${d.campus ? `<small>${d.campus}</small>` : ""}${SL[d.name] ? `<span class="sl">${SL[d.name]}</span>` : ""}</div>
           <span class="rg">${d.region}</span>
           <div class="st">${st}</div></div>`;
       }
@@ -385,6 +388,7 @@
                      : `<span class="emb mono">${uni.short || d.name.slice(0,2)}</span>`}
           <div class="n">${d.name}${d.campus ? `<small>${d.campus}</small>` : ""}</div>
           <span class="chip" style="--cw:${cw};--ct:${ct}">${d.result}</span></div>
+        ${SL[d.name] ? `<div class="slogan" style="--u:${uni.color || "#c9ccd2"}">“${SL[d.name]}”</div>` : ""}
         <div class="meta">${d.region}${d.date ? " · "+d.date.slice(5).replace("-","/") + (d.time ? " "+d.time : "") : ""}
           ${d.quorum && d.yes != null ? " · 정족수 "+fmt(d.quorum) : ""}</div>
         ${d.agenda ? `<div class="agenda">${d.agenda}</div>` : ""}
@@ -401,7 +405,7 @@
     const show = (filter === "전체" || filter === "미정") && u.length > 0;
     $("und-card").hidden = !show;
     $("und-title").textContent = `${selected ? selected + " " : ""}소집 추진 중 · 일정 미정 (${u.length})`;
-    $("und").innerHTML = u.map(x => `<div><b>${x.name}</b> <span>${x.region}${x.note ? " · "+x.note : ""}</span></div>`).join("");
+    $("und").innerHTML = u.map(x => `<div${SL[x.name] ? ` title="${SL[x.name]}"` : ""}><b>${x.name}</b> <span>${x.region}${x.note ? " · "+x.note : ""}</span></div>`).join("");
     if (filter === "미정" && !u.length) { $("none").hidden = false; $("none").textContent = "소집을 추진 중인 대학이 없어요."; }
   }
 
