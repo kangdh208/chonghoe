@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대학가 학생총회 현황 · 조희대 대법원장 탄핵소추 규탄</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#ffffff; --ink:#16181d; --sub:#5b6270; --line:#e3e1da;
+    --pass:#1f8a4c; --pass-weak:#e3f3e8;
+    --fail:#e0b100; --fail-weak:#fff6d1;
+    --void:#9aa0a8; --plan:#c9ccd2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:40px 20px 80px}
+  header .kicker{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--pass)}
+  header h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:8px 0 10px;letter-spacing:-.02em}
+  header p{margin:0;color:var(--sub);font-size:15px}
+
+  /* 전국 요약 */
+  .hero{margin-top:28px;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+  .hero-top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 32px}
+  .big{font-size:clamp(40px,7vw,68px);font-weight:800;letter-spacing:-.03em;line-height:1}
+  .big small{font-size:.38em;font-weight:600;color:var(--sub);margin-left:6px}
+  .stats{display:flex;gap:28px;flex-wrap:wrap}
+  .stat b{display:block;font-size:28px;font-weight:800}
+  .stat span{font-size:13px;color:var(--sub)}
+  .bar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:#eceae4;margin-top:22px}
+  .bar i{display:block;height:100%}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--sub)}
+  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+
+  /* 지역 */
+  .grid2{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;margin-top:20px}
+  @media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+  .twrap{overflow-x:auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+  .card h2{font-size:18px;margin:0 0 4px}
+  .card .hint{font-size:13px;color:var(--sub);margin:0 0 18px}
+
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(62px,15vw,82px);gap:8px}
+  .tile{min-width:0;border-radius:12px;padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between;
+    cursor:pointer;border:2px solid transparent;transition:transform .12s,border-color .12s;background:#eeede8;color:var(--ink)}
+  .tile:hover{transform:translateY(-2px)}
+  .tile.sel{border-color:var(--ink)}
+  .tile .nm{font-weight:700;font-size:15px}
+  @media (max-width:480px){.tile{padding:6px 7px}.tile .nm{font-size:13px}.tile .ct{font-size:10.5px}}
+  .tile .ct{font-size:11.5px;line-height:1.3;opacity:.9}
+  .tile.empty{cursor:default;background:#f1f0ec;color:#b6b9bf}
+  .tile.empty:hover{transform:none}
+  .tile.plan{background:repeating-linear-gradient(135deg,#eeede8 0 6px,#e2e1dc 6px 12px)}
+
+  .scale{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:12px;color:var(--sub);flex-wrap:wrap}
+  .ramp{display:flex;border-radius:4px;overflow:hidden}
+  .ramp i{width:18px;height:10px;display:block}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-weight:600;color:var(--sub);font-size:12.5px;padding:8px 6px;border-bottom:1px solid var(--line)}
+  td{padding:10px 6px;border-bottom:1px solid #f0eee8;vertical-align:middle}
+  tr.rrow{cursor:pointer}
+  tr.rrow:hover td{background:#faf9f6}
+  tr.rrow.sel td{background:#f3f2ed}
+  .mini{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#eceae4;min-width:120px}
+  .mini i{display:block;height:100%}
+  .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* 대학 목록 */
+  .list-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .clear{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+  .unis{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
+  .uni{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;position:relative;overflow:hidden}
+  .uni::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+  .uni .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .uni .n{font-weight:700;font-size:16px}
+  .uni .meta{font-size:12.5px;color:var(--sub);margin-top:2px}
+  .chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--cw);color:var(--ct)}
+  .vote{margin-top:10px;font-size:12.5px;color:var(--sub)}
+  .vote .mini{margin-top:6px}
+  .uni a{color:var(--sub);font-size:12px}
+  .und{display:flex;flex-wrap:wrap;gap:8px}
+  .und div{border:1px dashed #cfcdc6;border-radius:12px;padding:8px 12px;font-size:13px;background:#fbfaf7}
+  .und b{font-size:14px}.und span{color:var(--sub)}
+  .agenda{font-size:12.5px;color:var(--ink);margin-top:8px;line-height:1.45}
+  footer{margin-top:28px;font-size:12.5px;color:var(--sub);line-height:1.7}
+  footer a{color:var(--sub)}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .fbtn{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+  .fbtn i{width:9px;height:9px;border-radius:3px;display:inline-block}
+  .fbtn span{color:var(--sub);font-variant-numeric:tabular-nums}
+  .fbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .fbtn.on span{color:#cfd2d8}
+  .fbtn:disabled{opacity:.4;cursor:default}
+  .scale>span{display:inline-flex;align-items:center;gap:6px;margin-right:10px}
+  .none{color:var(--sub);font-size:14px;margin:18px 0 4px}
+  .tile.empty{cursor:pointer}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">2026 대학가 학생총회</div>
+    <h1>‘조희대 대법원장 탄핵소추 규탄’<br>학생총회 현황</h1>
+    <p id="updated"></p>
+  </header>
+
+  <section class="hero" id="hero"></section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>지역별 지도</h2>
+      <p class="hint">가결이 많을수록 진한 초록, 부결이 많을수록 진한 노랑. 칸을 누르면 아래 목록이 그 지역으로 걸러져요.</p>
+      <div class="tiles" id="tiles"></div>
+      <div class="scale" id="scale"></div>
+    </section>
+
+    <section class="card">
+      <h2>지역별 집계</h2>
+      <p class="hint">전체 = 지역 내 4년제 대학(분교·캠퍼스 포함) 수. 막대는 전체 대비 비율.</p>
+      <div class="twrap"><table>
+        <thead><tr><th>지역</th><th>전체</th><th>총회</th><th>가결</th><th>부결</th><th>예정</th><th>미정</th><th style="width:30%">비율</th></tr></thead>
+        <tbody id="rtable"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:20px">
+    <div class="list-head">
+      <h2 id="list-title">대학별 결과</h2>
+      <button class="clear" id="clear" hidden>전국 보기</button>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="unis" id="unis"></div>
+    <p class="none" id="none" hidden></p>
+  </section>
+
+  <section class="card" style="margin-top:20px" id="und-card">
+    <h2 id="und-title">소집 추진 중 · 일정 미정</h2>
+    <p class="hint">아직 일정이 확정되지 않아 ‘총회’ 집계에는 넣지 않았어요.</p>
+    <div class="und" id="und"></div>
+  </section>
+
+  <footer>
+    총회 출처: <a id="src" target="_blank" rel="noopener">나무위키 「2026년 대학가 조희대 탄핵 규탄 학생총회」</a>. 위키 특성상 내용이 바뀌거나 틀릴 수 있습니다.<br>
+    전체 대학 수 출처: <a id="src2" target="_blank" rel="noopener">대학알리미 2025 공시 기준 지역별 4년제 대학 목록</a> (분교·제2캠퍼스를 각각 셈, 전문대 제외).<br>
+    중앙대는 서울·다빈치캠퍼스 총학생회가 따로 총회를 열어 각각 1건으로 셉니다. 표수는 ‘규탄 결의’ 안건 기준입니다.<br>
+    ‘가결’은 학생총회에서 탄핵소추 규탄 결의안이 통과된 것을, ‘부결’은 표결에서 통과되지 못한 것을 뜻합니다.
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const DATA = window.ASSEMBLIES || [];
+  const UND = window.UNDECIDED || [];
+  const TOT = window.REGION_TOTALS || {};
+  const KINDS = ["가결","부결","무산","예정"];
+  const COLORS = { 가결:"#1f8a4c", 부결:"#e0b100", 무산:"#9aa0a8", 예정:"#c9ccd2", 미정:"#e4e2dc" };
+  const UND_BG = "repeating-linear-gradient(135deg,#dcdad3 0 3px,#efede7 3px 6px)";
+
+  // 타일 지도 배치 (열, 행) — 대략적인 지리 배치
+  const LAYOUT = {
+    인천:[0,0], 서울:[1,0], 경기:[2,0], 강원:[3,0],
+    충남:[0,1], 세종:[1,1], 충북:[2,1], 경북:[3,1],
+    전북:[0,2], 대전:[1,2], 대구:[2,2], 울산:[3,2],
+    광주:[0,3], 전남:[1,3], 경남:[2,3], 부산:[3,3],
+    제주:[0,4],
+  };
+  const REGIONS = Object.keys(LAYOUT);
+
+  // 집계
+  const blank = () => ({ total:0, 가결:0, 부결:0, 무산:0, 예정:0, 미정:0, all:0 });
+  const byRegion = {};
+  REGIONS.forEach(r => byRegion[r] = blank());
+  DATA.forEach(d => { const r = byRegion[d.region] || (byRegion[d.region] = blank()); r.total++; r[d.result]++; });
+  UND.forEach(d => { (byRegion[d.region] || (byRegion[d.region] = blank())).미정++; });
+  Object.entries(byRegion).forEach(([k,r]) => r.all = Math.max(TOT[k] || 0, r.total + r.미정));
+  const nat = blank();
+  Object.values(byRegion).forEach(r => Object.keys(nat).forEach(k => nat[k] += r[k]));
+
+  // 색
+  const hex = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+  const mix = (c1,c2,t) => { const a=hex(c1), b=hex(c2);
+    return "rgb(" + a.map((v,i)=>Math.round(v + (b[i]-v)*t)).join(",") + ")"; };
+  const GREEN = ["#d6efdd", "#0f5a30"], YELLOW = ["#fff3c2", "#b88700"];
+  const maxPass = Math.max(1, ...Object.values(byRegion).map(r => r.가결));
+  const maxFail = Math.max(1, ...Object.values(byRegion).map(r => r.부결));
+  const level = (n, max) => 0.25 + 0.75 * (max === 1 ? 1 : (n-1)/(max-1));
+  function tileStyle(r) {
+    if (!r.가결 && !r.부결) return null;
+    if (r.가결 >= r.부결) {
+      const t = level(r.가결, maxPass);
+      return { bg: mix(GREEN[0], GREEN[1], t), fg: t > 0.5 ? "#fff" : "#0f3d22" };
+    }
+    return { bg: mix(YELLOW[0], YELLOW[1], level(r.부결, maxFail)), fg: "#3d2e00" };
+  }
+
+  // 상태
+  let selected = null;     // 지역
+  let filter = "전체";     // 전체 | 가결 | 부결 | 무산 | 예정 | 미정
+  const $ = id => document.getElementById(id);
+  const pct = (a,b) => b ? Math.round(a/b*1000)/10 : 0;
+  const fmt = n => n == null ? "–" : n.toLocaleString("ko-KR");
+  const stackBar = (r, cls="mini") => `<div class="${cls}">` +
+    KINDS.map(k => r[k] ? `<i style="width:${r[k]/r.all*100}%;background:${COLORS[k]}" title="${k} ${r[k]}"></i>` : "").join("") +
+    (r.미정 ? `<i style="width:${r.미정/r.all*100}%;background:${UND_BG}" title="미정 ${r.미정}"></i>` : "") + `</div>`;
+
+  $("updated").textContent = `기준일 ${window.UPDATED_AT || ""}`;
+  if (window.SOURCE_URL) $("src").href = window.SOURCE_URL;
+  if (window.REGION_TOTALS_SOURCE) $("src2").href = window.REGION_TOTALS_SOURCE;
+
+  function renderHero() {
+    const decided = nat.가결 + nat.부결;
+    const rest = nat.all - nat.total - nat.미정;
+    $("hero").innerHTML = `
+      <div class="hero-top">
+        <div>
+          <div style="font-size:14px;color:var(--sub);margin-bottom:6px">전국 4년제 <b style="color:var(--ink)">${nat.all}</b>곳 중 총회 개최·예정 <b style="color:var(--ink)">${nat.total}</b>곳 (${pct(nat.total, nat.all)}%)</div>
+          <div class="big" style="color:var(--pass)">${nat.가결}<small>곳 가결</small></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b style="color:#b88700">${nat.부결}</b><span>부결</span></div>
+          <div class="stat"><b style="color:var(--void)">${nat.무산}</b><span>무산</span></div>
+          <div class="stat"><b style="color:#8a8f98">${nat.예정}</b><span>예정·진행중</span></div>
+          <div class="stat"><b style="color:#8a8f98">${nat.미정}</b><span>소집 추진(미정)</span></div>
+          <div class="stat"><b>${decided ? pct(nat.가결, decided) : 0}%</b><span>표결 대학 중 가결</span></div>
+        </div>
+      </div>
+      ${stackBar(nat, "bar")}
+      <div class="legend">
+        ${KINDS.map(k=>`<span style="--c:${COLORS[k]}">${k} ${nat[k]}</span>`).join("")}
+        <span style="--c:#d3d1ca">미정 ${nat.미정}</span>
+        <span style="--c:#eceae4">총회 없음 ${rest}</span>
+      </div>`;
+  }
+
+  function renderTiles() {
+    const el = $("tiles");
+    el.innerHTML = "";
+    REGIONS.forEach(name => {
+      const r = byRegion[name], [c,row] = LAYOUT[name];
+      const t = document.createElement("div");
+      t.className = "tile";
+      t.style.gridColumn = c+1; t.style.gridRow = row+1;
+      const st = tileStyle(r);
+      if (st) { t.style.background = st.bg; t.style.color = st.fg; }
+      else if (r.total) t.classList.add("plan");
+      else t.classList.add("empty");
+      if (selected === name) t.classList.add("sel");
+      t.innerHTML = `<div class="nm">${name}</div>
+        <div class="ct">총회 ${r.total}/${r.all}<br>${r.total ? `가결 ${r.가결}${r.부결 ? ` · 부결 ${r.부결}` : ""}` : (r.미정 ? `미정 ${r.미정}` : "&nbsp;")}</div>`;
+      t.title = `${name}: 4년제 ${r.all}곳 중 총회 ${r.total}곳 — 가결 ${r.가결}, 부결 ${r.부결}, 무산 ${r.무산}, 예정 ${r.예정}, 미정 ${r.미정}`;
+      t.onclick = () => select(selected === name ? null : name);
+      el.appendChild(t);
+    });
+    const ramp = rp => Array.from({length:5}, (_,i) => `<i style="background:${mix(rp[0], rp[1], 0.25 + 0.75*i/4)}"></i>`).join("");
+    $("scale").innerHTML = `<span>가결 <span class="ramp">${ramp(GREEN)}</span> 많음</span>
+      <span>부결 <span class="ramp">${ramp(YELLOW)}</span> 많음</span>
+      <span><span class="ramp"><i style="background:repeating-linear-gradient(135deg,#eeede8 0 3px,#d8d7d2 3px 6px)"></i></span> 예정만</span>`;
+  }
+
+  function renderTable() {
+    const rows = Object.keys(byRegion)
+      .sort((a,b) => byRegion[b].total - byRegion[a].total || byRegion[b].가결 - byRegion[a].가결 || byRegion[b].all - byRegion[a].all);
+    $("rtable").innerHTML = rows.map(name => {
+      const r = byRegion[name], dim = r.total + r.미정 ? "" : ' style="color:#a3a7ae"';
+      return `<tr class="rrow${selected===name?" sel":""}" data-r="${name}"${dim}>
+        <td><b>${name}</b></td><td class="num">${r.all}</td>
+        <td class="num"><b>${r.total}</b> <span style="color:var(--sub);font-size:12px">${pct(r.total, r.all)}%</span></td>
+        <td class="num" style="color:var(--pass);font-weight:700">${r.가결}</td>
+        <td class="num" style="color:#b88700;font-weight:700">${r.부결}</td>
+        <td class="num">${r.예정 + r.무산}</td>
+        <td class="num">${r.미정}</td>
+        <td>${stackBar(r)}</td></tr>`;
+    }).join("");
+    document.querySelectorAll("tr.rrow").forEach(tr =>
+      tr.onclick = () => select(selected === tr.dataset.r ? null : tr.dataset.r));
+  }
+
+  function renderFilters() {
+    const inR = d => !selected || d.region === selected;
+    const cnt = { 전체: DATA.filter(inR).length + UND.filter(inR).length, 미정: UND.filter(inR).length };
+    KINDS.forEach(k => cnt[k] = DATA.filter(d => inR(d) && d.result === k).length);
+    const dot = { 가결:COLORS.가결, 부결:COLORS.부결, 무산:COLORS.무산, 예정:"#b4b8bf", 미정:"#d3d1ca" };
+    $("filters").innerHTML = ["전체", ...KINDS, "미정"].map(k =>
+      `<button class="fbtn${filter===k?" on":""}" data-f="${k}" ${cnt[k] || filter===k ? "" : "disabled"}>
+        ${dot[k] ? `<i style="background:${dot[k]}"></i>` : ""}${k} <span>${cnt[k]}</span></button>`).join("");
+    document.querySelectorAll(".fbtn").forEach(b => b.onclick = () => { filter = b.dataset.f; renderLists(); });
+  }
+
+  function renderUnis() {
+    const order = { 가결:0, 부결:1, 무산:2, 예정:3 };
+    const list = filter === "미정" ? [] : DATA
+      .filter(d => (!selected || d.region === selected) && (filter === "전체" || d.result === filter))
+      .sort((a,b) => order[a.result]-order[b.result] || (a.date||"9").localeCompare(b.date||"9"));
+    const where = selected ? `${selected} ` : "";
+    const what = filter === "전체" ? "대학별 결과" : `${filter} 대학`;
+    $("list-title").textContent = `${where}${what} (${filter === "미정" ? UND.filter(d => !selected || d.region === selected).length : list.length})`;
+    $("clear").hidden = !selected;
+    $("unis").hidden = filter === "미정";
+    const chip = { 가결:["#e3f3e8","#0f5a30"], 부결:["#fff3c2","#6b4f00"], 무산:["#eceef1","#4a4f57"], 예정:["#f0f1f3","#5b6270"] };
+    $("unis").innerHTML = list.map(d => {
+      const [cw,ct] = chip[d.result] || chip.예정;
+      const total = d.present || ((d.yes||0)+(d.no||0)+(d.abstain||0)) || null;
+      let vote = "";
+      if (d.yes != null && total) {
+        const rest = total - d.yes - (d.no||0);
+        vote = `<div class="vote">투표 ${fmt(total)} · 찬성 <b style="color:var(--ink)">${fmt(d.yes)} (${pct(d.yes,total)}%)</b>
+          ${d.no != null ? ` · 반대 ${fmt(d.no)}` : ""}${d.abstain != null ? ` · 기권 ${fmt(d.abstain)}` : ""}
+          <div class="mini"><i style="width:${d.yes/total*100}%;background:${COLORS.가결}"></i>
+          ${d.no ? `<i style="width:${d.no/total*100}%;background:${COLORS.부결}"></i>` : ""}
+          ${rest>0 ? `<i style="width:${rest/total*100}%;background:#d9d7d0"></i>` : ""}</div></div>`;
+      } else if (d.quorum) {
+        vote = `<div class="vote">개의 정족수 ${fmt(d.quorum)}명</div>`;
+      }
+      return `<div class="uni" style="--c:${COLORS[d.result]||COLORS.예정}">
+        <div class="top"><div class="n">${d.name}</div>
+          <span class="chip" style="--cw:${cw};--ct:${ct}">${d.result}</span></div>
+        <div class="meta">${d.region}${d.campus ? " · "+d.campus : ""}${d.date ? " · "+d.date.slice(5).replace("-","/") + (d.time ? " "+d.time : "") : ""}
+          ${d.quorum && d.yes != null ? " · 정족수 "+fmt(d.quorum) : ""}</div>
+        ${d.agenda ? `<div class="agenda">${d.agenda}</div>` : ""}
+        ${vote}
+        ${d.source ? `<div style="margin-top:8px"><a href="${d.source}" target="_blank" rel="noopener">출처</a></div>` : ""}
+      </div>`;
+    }).join("");
+    $("none").hidden = filter === "미정" || list.length > 0;
+    $("none").textContent = filter === "전체" ? "총회 일정이 잡힌 대학이 아직 없어요." : `${filter}된 대학이 없어요.`.replace("예정된","예정인");
+  }
+
+  function renderUnd() {
+    const u = UND.filter(d => !selected || d.region === selected);
+    const show = (filter === "전체" || filter === "미정") && u.length > 0;
+    $("und-card").hidden = !show;
+    $("und-title").textContent = `${selected ? selected + " " : ""}소집 추진 중 · 일정 미정 (${u.length})`;
+    $("und").innerHTML = u.map(x => `<div><b>${x.name}</b> <span>${x.region}${x.note ? " · "+x.note : ""}</span></div>`).join("");
+    if (filter === "미정" && !u.length) { $("none").hidden = false; $("none").textContent = "소집을 추진 중인 대학이 없어요."; }
+  }
+
+  // URL 해시로 상태 공유: #지역=서울&결과=가결
+  function syncHash() {
+    const q = new URLSearchParams();
+    if (selected) q.set("지역", selected);
+    if (filter !== "전체") q.set("결과", filter);
+    const h = q.toString();
+    history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
+  }
+  function renderLists() { renderFilters(); renderUnis(); renderUnd(); syncHash(); }
+  function select(r) { selected = r; renderTiles(); renderTable(); renderLists(); }
+  $("clear").onclick = () => select(null);
+
+  const q = new URLSearchParams(decodeURIComponent(location.hash.slice(1)));
+  if (byRegion[q.get("지역")]) selected = q.get("지역");
+  if (["전체", ...KINDS, "미정"].includes(q.get("결과"))) filter = q.get("결과");
+  renderHero(); select(selected);
+})();
+</script>
+</body>
+</html>
