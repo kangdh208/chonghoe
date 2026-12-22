@@ -9,9 +9,11 @@
 site/index.html          페이지 (HTML/CSS/JS 한 파일)
 site/data.js             데이터 — 대학별 총회, 미정 목록, 시·도별 4년제 대학 수
 scripts/check.mjs        CI 검사 (스크립트 문법 + 데이터 형식)
-infra/site.yml           AWS CloudFormation: S3(비공개) + CloudFront + GitHub OIDC 배포 역할
-.github/workflows/deploy.yml   main 에 push 하면 검사 → S3 업로드 → CloudFront 캐시 무효화
+.github/workflows/deploy.yml   main 에 push 하면 검사 → GitHub Pages 배포
+infra/setup.sh           (선택) AWS S3 + CloudFront 로 옮길 때 쓰는 구성 스크립트
 ```
+
+사이트: https://kangdh208.github.io/chonghoe/
 
 ## 데이터 갱신
 
@@ -26,22 +28,10 @@ python -m http.server 8787 --directory site
 
 주소창에 `#지역=서울&결과=가결` 처럼 붙이면 필터된 화면으로 열립니다.
 
-## AWS 최초 1회 설정
+## AWS로 옮길 때 (선택)
 
-개인 AWS 계정 프로필(예: `personal`)로 스택을 만듭니다.
-
-```
-aws cloudformation deploy --profile personal --region ap-northeast-2 \
-  --stack-name chonghoe-site --template-file infra/site.yml \
-  --capabilities CAPABILITY_NAMED_IAM
-# 계정에 GitHub OIDC 공급자가 이미 있으면 --parameter-overrides CreateOidcProvider=false
-
-aws cloudformation describe-stacks --profile personal --region ap-northeast-2 \
-  --stack-name chonghoe-site --query "Stacks[0].Outputs"
-```
-
-출력된 `DeployRoleArn`, `BucketName`, `DistributionId` 를 `.github/workflows/deploy.yml` 의 `env` 에 넣고 push 하면 배포가 시작됩니다.
-사이트 주소는 `SiteUrl` 입니다. 배포 역할은 이 저장소의 main 브랜치에서만 쓸 수 있고, 액세스 키는 저장하지 않습니다.
+S3 버킷 생성이 허용된 AWS 계정이 있으면 `AWS_PROFILE=<프로필> bash infra/setup.sh` 로
+비공개 S3(us-east-1) + CloudFront + GitHub OIDC 배포 역할을 만들 수 있습니다. 다시 실행해도 안전합니다.
 
 ## 출처
 

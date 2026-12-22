@@ -6,16 +6,12 @@ on:
   pull_request:
   workflow_dispatch:
 
-concurrency:
-  group: deploy-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
 
-# 값은 infra/site.yml 스택의 Outputs 에서 옵니다 (비밀값 아님).
-env:
-  AWS_REGION: ap-northeast-2
-  AWS_ROLE_ARN: ""                 # DeployRoleArn
-  S3_BUCKET: ""                    # BucketName
-  CLOUDFRONT_DISTRIBUTION_ID: ""   # DistributionId
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -33,35 +29,16 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      pages: write
       id-token: write
-      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Skip if AWS is not configured yet
-        id: cfg
-        run: |
-          if [ -z "$AWS_ROLE_ARN" ] || [ -z "$S3_BUCKET" ] || [ -z "$CLOUDFRONT_DISTRIBUTION_ID" ]; then
-            echo "::warning::AWS 값이 비어 있어 배포를 건너뜁니다 (.github/workflows/deploy.yml 의 env 를 채우세요)."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: aws-actions/configure-aws-credentials@v4
-        if: steps.cfg.outputs.ready == 'true'
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
-          role-to-assume: ${{ env.AWS_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Upload to S3
-        if: steps.cfg.outputs.ready == 'true'
-        run: |
-          aws s3 sync site/ "s3://$S3_BUCKET/" --delete \
-            --cache-control "public, max-age=60, must-revalidate"
-
-      - name: Invalidate CloudFront
-        if: steps.cfg.outputs.ready == 'true'
-        run: |
-          aws cloudfront create-invalidation \
-            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" --paths "/*"
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
