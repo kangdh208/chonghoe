@@ -74,6 +74,13 @@
   /* 대학 목록 */
   .list-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
   .clear{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+  .sorts{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+  .sorts button{font:inherit;font-size:13px;border:0;background:none;padding:5px 12px;cursor:pointer;color:var(--muted,#6b7280)}
+  .sorts button.on{background:var(--ink,#111);color:#fff}
+  .head-r{display:flex;gap:8px;align-items:center}
+  .dhead{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:10px 0 -2px;font-weight:800;font-size:16px;color:#b5122e}
+  .dhead:first-child{margin-top:0}
+  .dhead span{font-size:12px;font-weight:600;color:#8a8f98}
   .unis{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
   .uni{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;position:relative;overflow:hidden}
   .uni::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
@@ -139,7 +146,10 @@
   <section class="card" style="margin-top:20px">
     <div class="list-head">
       <h2 id="list-title">대학별 결과</h2>
-      <button class="clear" id="clear" hidden>전국 보기</button>
+      <div class="head-r">
+        <button class="clear" id="clear" hidden>전국 보기</button>
+        <div class="sorts" id="sorts"><button data-s="결과">결과순</button><button data-s="일정">일정순</button></div>
+      </div>
     </div>
     <div class="filters" id="filters"></div>
     <div class="unis" id="unis"></div>
@@ -208,6 +218,7 @@
   // 상태
   let selected = null;     // 지역
   let filter = "전체";     // 전체 | 가결 | 부결 | 무산 | 예정 | 미정
+  let sort = "결과";       // 결과 | 일정
   const $ = id => document.getElementById(id);
   const pct = (a,b) => b ? Math.round(a/b*1000)/10 : 0;
   const fmt = n => n == null ? "–" : n.toLocaleString("ko-KR");
@@ -298,9 +309,15 @@
 
   function renderUnis() {
     const order = { 가결:0, 부결:1, 무산:2, 예정:3 };
+    const when = d => (d.date || "9999") + " " + (d.time || "00:00");
     const list = filter === "미정" ? [] : DATA
       .filter(d => (!selected || d.region === selected) && (filter === "전체" || d.result === filter))
-      .sort((a,b) => order[a.result]-order[b.result] || (a.date||"9").localeCompare(b.date||"9"));
+      .sort(sort === "일정"
+        ? (a,b) => when(a).localeCompare(when(b))
+        : (a,b) => order[a.result]-order[b.result] || (a.date||"9").localeCompare(b.date||"9"));
+    document.querySelectorAll("#sorts button").forEach(b => b.classList.toggle("on", b.dataset.s === sort));
+    const WD = "일월화수목금토";
+    let lastDate = null;
     const where = selected ? `${selected} ` : "";
     const what = filter === "전체" ? "대학별 결과" : `${filter} 대학`;
     $("list-title").textContent = `${where}${what} (${filter === "미정" ? UND.filter(d => !selected || d.region === selected).length : list.length})`;
@@ -308,6 +325,13 @@
     $("unis").hidden = filter === "미정";
     const chip = { 가결:["#e3f3e8","#0f5a30"], 부결:["#fff3c2","#6b4f00"], 무산:["#eceef1","#4a4f57"], 예정:["#f0f1f3","#5b6270"] };
     $("unis").innerHTML = list.map(d => {
+      let head = "";
+      if (sort === "일정" && d.date !== lastDate) {
+        lastDate = d.date;
+        const n = list.filter(x => x.date === d.date).length;
+        head = d.date ? `<div class="dhead">${+d.date.slice(5,7)}월 ${+d.date.slice(8)}일 (${WD[new Date(d.date+"T00:00:00").getDay()]}) <span>${n}곳</span></div>`
+                      : `<div class="dhead">날짜 미상 <span>${n}곳</span></div>`;
+      }
       const [cw,ct] = chip[d.result] || chip.예정;
       const uni = (window.UNI_STYLE || {})[d.name] || {};
       const total = d.present || ((d.yes||0)+(d.no||0)+(d.abstain||0)) || null;
@@ -322,7 +346,7 @@
       } else if (d.quorum) {
         vote = `<div class="vote">개의 정족수 ${fmt(d.quorum)}명</div>`;
       }
-      return `<div class="uni" style="--c:${COLORS[d.result]||COLORS.예정}">
+      return head + `<div class="uni" style="--c:${COLORS[d.result]||COLORS.예정}">
         <div class="band" style="--u:${uni.color || "#5b6270"}">
           ${uni.logo ? `<span class="emb"><img src="${uni.logo}" alt="${d.name} 교표" loading="lazy" data-s="${uni.short || d.name.slice(0,2)}" onerror="const p=this.parentNode;p.classList.add('mono');p.textContent=this.dataset.s"></span>`
                      : `<span class="emb mono">${uni.short || d.name.slice(0,2)}</span>`}
@@ -353,16 +377,19 @@
     const q = new URLSearchParams();
     if (selected) q.set("지역", selected);
     if (filter !== "전체") q.set("결과", filter);
+    if (sort !== "결과") q.set("정렬", sort);
     const h = q.toString();
     history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
   }
   function renderLists() { renderFilters(); renderUnis(); renderUnd(); syncHash(); }
   function select(r) { selected = r; renderTiles(); renderTable(); renderLists(); }
   $("clear").onclick = () => select(null);
+  document.querySelectorAll("#sorts button").forEach(b => b.onclick = () => { sort = b.dataset.s; renderLists(); });
 
   const q = new URLSearchParams(decodeURIComponent(location.hash.slice(1)));
   if (byRegion[q.get("지역")]) selected = q.get("지역");
   if (["전체", ...KINDS, "미정"].includes(q.get("결과"))) filter = q.get("결과");
+  if (q.get("정렬") === "일정") sort = "일정";
   renderHero(); select(selected);
 })();
 </script>
