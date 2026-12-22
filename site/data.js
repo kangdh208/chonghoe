@@ -10,7 +10,7 @@
 // 모르는 값은 null.
 // ─────────────────────────────────────────────────────────────
 
-window.UPDATED_AT = "2026-12-22 10:51 (나무위키 기준)";
+window.UPDATED_AT = "2026-12-22 10:51";
 window.SOURCE_URL = "https://namu.wiki/w/2026%EB%85%84%20%EB%8C%80%ED%95%99%EA%B0%80%20%EC%A1%B0%ED%9D%AC%EB%8C%80%20%ED%83%84%ED%95%B5%20%EA%B7%9C%ED%83%84%20%ED%95%99%EC%83%9D%EC%B4%9D%ED%9A%8C";
 
 window.ASSEMBLIES = [
