@@ -13,7 +13,7 @@ scripts/check.mjs        CI 검사 (스크립트 문법 + 데이터 형식)
 infra/setup.sh           (선택) AWS S3 + CloudFront 로 옮길 때 쓰는 구성 스크립트
 ```
 
-사이트: https://kangdh208.github.io/chonghoe/
+사이트: https://chonghoe.site/
 
 ## 데이터 갱신
 
