@@ -48,8 +48,11 @@
   .tile:hover{transform:translateY(-2px)}
   .tile.sel{border-color:var(--ink)}
   .tile .nm{font-weight:700;font-size:15px}
-  @media (max-width:480px){.tile{padding:6px 7px}.tile .nm{font-size:13px}.tile .ct{font-size:10.5px}}
-  .tile .ct{font-size:11.5px;line-height:1.3;opacity:.9}
+  .tile{overflow:hidden}
+  .tile .nm,.tile .ct span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .ct{font-size:11.5px;line-height:1.35;opacity:.9}
+  @media (max-width:560px){.tile{padding:6px 7px;border-radius:10px}.tile .nm{font-size:13px}.tile .ct{font-size:10.5px}}
+  @media (max-width:380px){.tile .nm{font-size:12px}.tile .ct{font-size:9.5px;letter-spacing:-.02em}}
   .tile.empty{cursor:default;background:#f1f0ec;color:#b6b9bf}
   .tile.empty:hover{transform:none}
   .tile.plan{background:repeating-linear-gradient(135deg,#eeede8 0 6px,#e2e1dc 6px 12px)}
@@ -248,7 +251,7 @@
       else t.classList.add("empty");
       if (selected === name) t.classList.add("sel");
       t.innerHTML = `<div class="nm">${name}</div>
-        <div class="ct">총회 ${r.total}/${r.all}<br>${r.total ? `가결 ${r.가결}${r.부결 ? ` · 부결 ${r.부결}` : ""}` : (r.미정 ? `미정 ${r.미정}` : "&nbsp;")}</div>`;
+        <div class="ct"><span>총회 ${r.total}/${r.all}</span><span>${r.total ? `가결 ${r.가결}${r.부결 ? ` · 부결 ${r.부결}` : ""}` : (r.미정 ? `미정 ${r.미정}` : "&nbsp;")}</span></div>`;
       t.title = `${name}: 4년제 ${r.all}곳 중 총회 ${r.total}곳 — 가결 ${r.가결}, 부결 ${r.부결}, 무산 ${r.무산}, 예정 ${r.예정}, 미정 ${r.미정}`;
       t.onclick = () => select(selected === name ? null : name);
       el.appendChild(t);
