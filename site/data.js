@@ -130,7 +130,7 @@ window.UNI_STYLE = {
   중앙대:     { color: "#1A5EB8", short: "중앙", logo: "logos/cau.png" },
   부산대:     { color: "#005BAC", short: "부산", logo: "logos/pnu.png" },
   연세대:     { color: "#003876", short: "연세", logo: "logos/yonsei.ico" },
-  단국대:     { color: "#00529B", short: "단국" },
+  단국대:     { color: "#00529B", short: "단국", logo: "logos/dku.png" },
   서강대:     { color: "#B60005", short: "서강", logo: "logos/sogang.svg" },
   서울대:     { color: "#0F2C6B", short: "서울", logo: "logos/snu.png" },
   경희대:     { color: "#A40F16", short: "경희", logo: "logos/khu.svg" },
