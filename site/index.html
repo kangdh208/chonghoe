@@ -81,6 +81,19 @@
   .dhead{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:10px 0 -2px;font-weight:800;font-size:16px;color:#b5122e}
   .dhead:first-child{margin-top:0}
   .dhead span{font-size:12px;font-weight:600;color:#8a8f98}
+  .unis.list{display:flex;flex-direction:column;gap:6px}
+  .unis.list .dhead{margin:12px 0 2px}
+  .unis.list .dhead:first-child{margin-top:0}
+  .row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:8px 14px 8px 10px;background:#fff}
+  .row .emb{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+  .row .emb img{width:28px;height:28px;object-fit:contain}
+  .row .emb.mono{background:var(--u);color:#fff;font-size:11px;font-weight:800;letter-spacing:-.04em}
+  .row .nm{font-weight:800;font-size:15px;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .nm small{font-weight:600;font-size:12px;color:#8a8f98;margin-left:6px}
+  .row .rg{flex:none;font-size:12px;color:#8a8f98}
+  .row .st{flex:none;text-align:right;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#5b6270;min-width:64px}
+  .row .st small{display:block;font-size:11px;font-weight:600;color:#8a8f98}
+  @media (max-width:560px){.row{gap:9px;padding:7px 10px 7px 8px}.row .rg{display:none}.row .nm{font-size:14px}}
   .unis{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
   .uni{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;position:relative;overflow:hidden}
   .uni::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
@@ -149,6 +162,7 @@
       <div class="head-r">
         <button class="clear" id="clear" hidden>전국 보기</button>
         <div class="sorts" id="sorts"><button data-s="결과">결과순</button><button data-s="일정">일정순</button></div>
+        <div class="sorts" id="views"><button data-v="카드">카드</button><button data-v="리스트">리스트</button></div>
       </div>
     </div>
     <div class="filters" id="filters"></div>
@@ -219,6 +233,7 @@
   let selected = null;     // 지역
   let filter = "전체";     // 전체 | 가결 | 부결 | 무산 | 예정 | 미정
   let sort = "결과";       // 결과 | 일정
+  let view = "카드";       // 카드 | 리스트
   const $ = id => document.getElementById(id);
   const pct = (a,b) => b ? Math.round(a/b*1000)/10 : 0;
   const fmt = n => n == null ? "–" : n.toLocaleString("ko-KR");
@@ -316,6 +331,8 @@
         ? (a,b) => when(a).localeCompare(when(b))
         : (a,b) => order[a.result]-order[b.result] || (a.date||"9").localeCompare(b.date||"9"));
     document.querySelectorAll("#sorts button").forEach(b => b.classList.toggle("on", b.dataset.s === sort));
+    document.querySelectorAll("#views button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
+    $("unis").classList.toggle("list", view === "리스트");
     const WD = "일월화수목금토";
     let lastDate = null;
     const where = selected ? `${selected} ` : "";
@@ -334,6 +351,19 @@
       }
       const [cw,ct] = chip[d.result] || chip.예정;
       const uni = (window.UNI_STYLE || {})[d.name] || {};
+      if (view === "리스트") {
+        const tot = d.present || ((d.yes||0)+(d.no||0)+(d.abstain||0)) || null;
+        const md = d.date ? d.date.slice(5).replace("-","/") : "";
+        const st = d.result === "예정"
+          ? `${d.time || "–"}${sort === "일정" ? "" : `<small>${md}</small>`}`
+          : `<span style="color:${ct}">${d.result}</span><small>${d.yes != null && tot ? `찬성 ${pct(d.yes,tot)}%` : md}</small>`;
+        return head + `<div class="row" style="--c:${COLORS[d.result]||COLORS.예정};--u:${uni.color || "#5b6270"}">
+          ${uni.logo ? `<span class="emb"><img src="${uni.logo}" alt="${d.name} 교표" loading="lazy" data-s="${uni.short || d.name.slice(0,2)}" onerror="const p=this.parentNode;p.classList.add('mono');p.textContent=this.dataset.s"></span>`
+                     : `<span class="emb mono">${uni.short || d.name.slice(0,2)}</span>`}
+          <div class="nm">${d.name}${d.campus ? `<small>${d.campus}</small>` : ""}</div>
+          <span class="rg">${d.region}</span>
+          <div class="st">${st}</div></div>`;
+      }
       const total = d.present || ((d.yes||0)+(d.no||0)+(d.abstain||0)) || null;
       let vote = "";
       if (d.yes != null && total) {
@@ -378,6 +408,7 @@
     if (selected) q.set("지역", selected);
     if (filter !== "전체") q.set("결과", filter);
     if (sort !== "결과") q.set("정렬", sort);
+    if (view !== "카드") q.set("보기", view);
     const h = q.toString();
     history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
   }
@@ -385,11 +416,13 @@
   function select(r) { selected = r; renderTiles(); renderTable(); renderLists(); }
   $("clear").onclick = () => select(null);
   document.querySelectorAll("#sorts button").forEach(b => b.onclick = () => { sort = b.dataset.s; renderLists(); });
+  document.querySelectorAll("#views button").forEach(b => b.onclick = () => { view = b.dataset.v; renderLists(); });
 
   const q = new URLSearchParams(decodeURIComponent(location.hash.slice(1)));
   if (byRegion[q.get("지역")]) selected = q.get("지역");
   if (["전체", ...KINDS, "미정"].includes(q.get("결과"))) filter = q.get("결과");
   if (q.get("정렬") === "일정") sort = "일정";
+  if (q.get("보기") === "리스트") view = "리스트";
   renderHero(); select(selected);
 })();
 </script>
