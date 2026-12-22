@@ -77,8 +77,13 @@
   .unis{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
   .uni{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;position:relative;overflow:hidden}
   .uni::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
-  .uni .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .uni .n{font-weight:700;font-size:16px}
+  .uni .band{display:flex;align-items:center;gap:10px;margin:-14px -16px 10px -11px;padding:10px 14px 10px 12px;background:var(--u);color:#fff}
+  .uni .emb{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+  .uni .emb img{width:30px;height:30px;object-fit:contain}
+  .uni .emb.mono{background:rgba(255,255,255,.16);color:#fff;font-size:12px;font-weight:800;letter-spacing:-.04em;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+  .uni .n{font-weight:700;font-size:16px;flex:1;min-width:0;line-height:1.2}
+  .uni .n small{display:block;font-size:11.5px;font-weight:500;opacity:.85;margin-top:1px}
+  .uni .band .chip{box-shadow:0 0 0 1px rgba(0,0,0,.06)}
   .uni .meta{font-size:12.5px;color:var(--sub);margin-top:2px}
   .chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--cw);color:var(--ct)}
   .vote{margin-top:10px;font-size:12.5px;color:var(--sub)}
@@ -304,6 +309,7 @@
     const chip = { 가결:["#e3f3e8","#0f5a30"], 부결:["#fff3c2","#6b4f00"], 무산:["#eceef1","#4a4f57"], 예정:["#f0f1f3","#5b6270"] };
     $("unis").innerHTML = list.map(d => {
       const [cw,ct] = chip[d.result] || chip.예정;
+      const uni = (window.UNI_STYLE || {})[d.name] || {};
       const total = d.present || ((d.yes||0)+(d.no||0)+(d.abstain||0)) || null;
       let vote = "";
       if (d.yes != null && total) {
@@ -317,9 +323,12 @@
         vote = `<div class="vote">개의 정족수 ${fmt(d.quorum)}명</div>`;
       }
       return `<div class="uni" style="--c:${COLORS[d.result]||COLORS.예정}">
-        <div class="top"><div class="n">${d.name}</div>
+        <div class="band" style="--u:${uni.color || "#5b6270"}">
+          ${uni.logo ? `<span class="emb"><img src="${uni.logo}" alt="${d.name} 교표" loading="lazy" data-s="${uni.short || d.name.slice(0,2)}" onerror="const p=this.parentNode;p.classList.add('mono');p.textContent=this.dataset.s"></span>`
+                     : `<span class="emb mono">${uni.short || d.name.slice(0,2)}</span>`}
+          <div class="n">${d.name}${d.campus ? `<small>${d.campus}</small>` : ""}</div>
           <span class="chip" style="--cw:${cw};--ct:${ct}">${d.result}</span></div>
-        <div class="meta">${d.region}${d.campus ? " · "+d.campus : ""}${d.date ? " · "+d.date.slice(5).replace("-","/") + (d.time ? " "+d.time : "") : ""}
+        <div class="meta">${d.region}${d.date ? " · "+d.date.slice(5).replace("-","/") + (d.time ? " "+d.time : "") : ""}
           ${d.quorum && d.yes != null ? " · 정족수 "+fmt(d.quorum) : ""}</div>
         ${d.agenda ? `<div class="agenda">${d.agenda}</div>` : ""}
         ${vote}

@@ -122,3 +122,28 @@ window.REGION_TOTALS = {
   서울: 43, 부산: 15, 대구: 4, 인천: 6, 광주: 11, 대전: 12, 울산: 2, 세종: 3,
   경기: 37, 강원: 14, 충북: 12, 충남: 17, 전북: 10, 전남: 12, 경북: 20, 경남: 12, 제주: 3,
 };
+
+// 대학별 상징색 · 교표 (logo 가 없으면 상징색 원 안에 short 약칭을 표시)
+// 교표를 바꾸거나 추가하려면 site/logos/ 에 파일을 넣고 logo 경로를 적으세요.
+window.UNI_STYLE = {
+  고려대:     { color: "#8B0029", short: "고려" },
+  중앙대:     { color: "#1A5EB8", short: "중앙", logo: "logos/cau.png" },
+  부산대:     { color: "#005BAC", short: "부산", logo: "logos/pnu.png" },
+  연세대:     { color: "#003876", short: "연세", logo: "logos/yonsei.ico" },
+  단국대:     { color: "#00529B", short: "단국" },
+  서강대:     { color: "#8B0E1F", short: "서강" },
+  서울대:     { color: "#0F2C6B", short: "서울", logo: "logos/snu.png" },
+  경희대:     { color: "#8B1A2B", short: "경희" },
+  이화여대:   { color: "#00462A", short: "이화", logo: "logos/ewha.png" },
+  서울시립대: { color: "#0066B3", short: "시립" },
+  서울과기대: { color: "#B5122E", short: "과기" },
+  한양대:     { color: "#0E4A84", short: "한양" },
+  성균관대:   { color: "#00653E", short: "성균" },
+  전남대:     { color: "#00704A", short: "전남" },
+  건국대:     { color: "#036B3F", short: "건국" },
+  아주대:     { color: "#0060A9", short: "아주", logo: "logos/ajou.png" },
+  포항공대:   { color: "#C8102E", short: "포스텍" },
+  전북대:     { color: "#7A1F3D", short: "전북", logo: "logos/jbnu.ico" },
+  경북대:     { color: "#C8102E", short: "경북", logo: "logos/knu.ico" },
+  홍익대:     { color: "#1D3A8A", short: "홍익" },
+};
